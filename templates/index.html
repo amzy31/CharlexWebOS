@@ -1,28 +1,79 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Charlex Web OS</title>
-    <link rel="icon" type="image/jpeg" href="img/logo.jpg" />
-    <link rel="stylesheet" href="css/bootstrap.min.css" />
-    <link rel="stylesheet" href="css/style.css" />
-    <script src="js/crypto.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CharleX WebOS</title>
+<link rel="icon" type="image/webp" href="/img/logo.webp">
+<link rel="preload" as="image" href="/img/bg.webp" fetchpriority="high">
+<link rel="stylesheet" href="/css/style.css?v=20261130">
+
 </head>
 <body>
-    <div id="desktop" style="background-image: url('img/bg.jpg');"></div>
-    <div id="dock" class="container"></div>
-    <script src="js/chrlex-dom.js"></script>
-    <script src="js/dock.js"></script>
-    <script src="js/window_manager.js"></script>
-    <script src="js/main.js"></script>
-    <script src="js/note.js"></script>
-    <!-- Windows mode removed to keep macOS-like theme consistent -->
-    <script src="js/sysinfo.js"></script>
-    <script src="js/shell.js"></script>
-    <script src="js/reboot.js"></script>
-    <script src="js/browser.js"></script>
-    <script class="container-fuild" src="js/libertarian.js"></script>
-    <script src="js/webdisk.js"></script>
+<script>
+window.CharlexWindowControls = window.CharlexWindowControls || {
+  action: function(button, event) {
+    if (!button) return;
+    var now = Date.now();
+    if (event && event.type === 'click' && button.__charlexLastPointerAction && now - button.__charlexLastPointerAction < 350) return;
+    if (event && event.type === 'pointerdown') button.__charlexLastPointerAction = now;
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    var w = button.closest ? button.closest('.window') : null;
+    if (!w) return;
+    var restore = w.__charlexRestore || {};
+    if (button.classList.contains('close')) {
+      w.classList.remove('is-visible','focused');
+      setTimeout(function(){w.style.display='none';w.classList.remove('minimized','maximized');},210);
+      return;
+    }
+    if (button.classList.contains('minimize')) {
+      w.classList.remove('is-visible','focused');
+      w.classList.add('minimized');
+      setTimeout(function(){if(w.classList.contains('minimized'))w.style.display='none';},210);
+      return;
+    }
+    if (button.classList.contains('maximize')) {
+      if (!w.classList.contains('maximized')) {
+        w.__charlexRestore = {position:w.style.position,left:w.style.left,top:w.style.top,width:w.style.width,height:w.style.height};
+        w.classList.add('maximized');
+        w.style.position = 'fixed';
+        w.style.left = '0'; w.style.top = '0';
+        w.style.width = '100vw'; w.style.height = '100vh';
+      } else {
+        w.classList.remove('maximized');
+        w.style.position = restore.position || 'absolute';
+        w.style.left = restore.left || ''; w.style.top = restore.top || '';
+        w.style.width = restore.width || ''; w.style.height = restore.height || '';
+      }
+      w.style.display = 'flex';
+      requestAnimationFrame(function(){w.classList.add('is-visible');});
+      return;
+    }
+  }
+};
+</script>
+<div id="desktop" style="background-image:url('/img/bg.webp')">
+  {% include "windows.html" %}
+</div>
+<div id="dock" class="dock-container bg-dark container d-flex justify-content-center align-items-center" role="navigation" aria-label="Application dock">
+  <button class="dock-icon btn btn-dark rounded-circle" type="button" title="Welcome" aria-label="Welcome" onclick="Charlex.DOM.showWindow('window1')"><div class="dock-icon-content"><img src="/img/logo.webp" alt="" decoding="async"></div></button>
+  <button class="dock-icon btn btn-dark rounded-circle" type="button" title="Notes" aria-label="Notes" onclick="Charlex.DOM.showWindow('noteWindow')"><div class="dock-icon-content"><img src="/img/accessories-text-editor.svg" alt="" decoding="async"></div></button>
+  <button class="dock-icon btn btn-dark rounded-circle" type="button" title="System" aria-label="System" onclick="Charlex.DOM.showWindow('sysInfo')"><div class="dock-icon-content"><img src="/img/sysinfo.webp" alt="" decoding="async"></div></button>
+  <button class="dock-icon btn btn-dark rounded-circle" type="button" title="Terminal" aria-label="Terminal" onclick="Charlex.DOM.showWindow('shellWindow')"><div class="dock-icon-content"><img src="/img/terminal.svg" alt="" decoding="async"></div></button>
+  <button class="dock-icon btn btn-dark rounded-circle" type="button" title="Browser" aria-label="Browser" onclick="Charlex.DOM.showWindow('browserWindow')"><div class="dock-icon-content"><img src="/img/browser.webp" alt="" decoding="async"></div></button>
+  <button class="dock-icon btn btn-dark rounded-circle" type="button" title="WebDisk" aria-label="WebDisk" onclick="Charlex.DOM.showWindow('webdiskWindow')"><div class="dock-icon-content"><img src="/img/file.webp" alt="" decoding="async"></div></button>
+  <button class="dock-icon btn btn-dark rounded-circle" type="button" title="Fullscreen" aria-label="Fullscreen" onclick="Charlex.toggleFullscreen()"><div class="dock-icon-content"><span class="dock-glyph">⛶</span></div></button>
+  <button class="dock-icon btn btn-dark rounded-circle" type="button" title="Restart" aria-label="Restart" onclick="location.reload()"><div class="dock-icon-content"><span class="dock-glyph">↻</span></div></button>
+</div>
+<script defer src="/js/chrlex-dom.js?v=20261130"></script>
+<script defer src="/js/window_manager.js?v=20261130"></script>
+<script defer src="/js/dock.js?v=20261130"></script>
+<script defer src="/js/browser.js?v=20261130"></script>
+<script defer src="/js/webdisk.js?v=20261130"></script>
+<script defer src="/js/note.js?v=20261130"></script>
+<script defer src="/js/sysinfo.js?v=20261130"></script>
+<script defer src="/js/shell.js?v=20261130"></script>
+<script defer src="/js/desktop.js?v=20261130"></script>
 </body>
 </html>
+

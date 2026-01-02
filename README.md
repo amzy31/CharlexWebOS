@@ -1,43 +1,50 @@
-# Charlex WebOS; Zero-Trust WEBPAGE as an Operating System!
+# CharleX WebOS
 
-A fun web-based operating system simulation built with **Vanilla JavaScript** (no frameworks, no Java(fuch the JAVA)!). I'm a ([Googler](https://g.dev/amzy31) who loves JavaScript for its simplicity and power in the browser.
+A small Flask desktop app. Static files are served by Vercel CDN; Flask handles the page and API.
 
-![screenshot](./screenshots/1.png)
+## Run locally
 
+```bash
+pip install -r requirements.txt
+python app.py
+```
 
-## Quick Start
+Open http://127.0.0.1:5000.
 
-1. Download or clone this repo.
-2. Open `index.html` in your favorite browser (BRAVE/Chrome works best).
-3. Enjoy your mini OS!
+## Deploy to Vercel
 
-## What You Can Do
+1. Push this folder to GitHub.
+2. Import the repository in Vercel.
+3. Deploy. Vercel detects `app.py` automatically.
 
-- **Drag windows** around the desktop.
-- **Click dock icons** to open apps like Notes, CPU Monitor, Shell, etc.
-- **Take encrypted notes** and save/load them.
-- **Simulate a Linux shell** with basic commands.
-- **Toggle between macOS and Windows styles**.
-- **Power controls** (reboot, halt - simulated).
-- **File explorer** for your encrypted files.
+Put browser assets in `public/`. Vercel serves this folder from its CDN; do not route asset requests through Flask.
 
-## Tech Stuff
+## API
 
-- **Backendless System**: Runs entirely in the browser - no server, no backend, no dependencies!
-- Pure JavaScript (Vanilla JS all the way!)
-- CSS for styling
-- Uses modern web APIs forencryption and storage
+All endpoints return JSON.
 
-## Why Vanilla JS?
-#### First I'm Googler but dont do java when I can do JavaScript! - No frameworks, no build!
-- const JavaScript = require('javascript');
-- const CSS = require('css');
-- const HTML = require('html');
+| Method | URL | Purpose |
+|---|---|---|
+| GET | `/api` | Health check |
+| GET | `/api/files?path=/` | List files |
+| POST | `/api/files` | Create or update a file |
+| GET | `/api/files/<name>?path=/` | Read a file |
+| POST | `/api/folders` | Create a folder |
+| PATCH | `/api/items` | Rename an item |
+| DELETE | `/api/items` | Delete an item |
 
+## Files
 
-## License
+```text
+app.py          Flask app and API
+templates/      HTML
+public/         CDN assets (CSS, JS, images)
+requirements.txt
+vercel.json     Static asset cache headers
+```
 
-MIT - Feel free to fork and play around!
+## Storage
 
-© 2020-2025 AMZY31
+Local files are stored in `./data`. Vercel's `/tmp` storage is temporary and is not suitable for permanent user files.
 
+Developed By: **AMZY31**
